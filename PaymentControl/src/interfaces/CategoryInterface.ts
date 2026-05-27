@@ -43,11 +43,11 @@ const AmountPerCategoryFromAPI = (data: any) => {
 /*
  * @description: Función para obtener categorías desde una API
  */
-const FetchCategory = async (type: string,categoryType: string, date): Promise<CategoryInterface[]> => {
+const FetchCategory = async (categoryType: string): Promise<CategoryInterface[]> => {
 
     return new Promise(async (resolve, reject) => {
         try {
-            const response = await fetch(`http://localhost:8083/categories/type?type=${type}`);
+            const response = await fetch(`http://localhost:8083/categories/getAllCategoriesByType?type=${categoryType}`);
             if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
@@ -152,4 +152,4 @@ const FetchAmountPerCategory = async (date: string, type: string) => {
     return await response.json(); // Retorna List<AmountPerCategory>
 };
 
-export {type CategoryInterface, FetchCategory, CreateCategory, DeleteCategory, UpdateCategory, TotalPerCategory, AmountPerCategory, FetchAmountPerCategory };
+export { type CategoryInterface, FetchCategory, CreateCategory, DeleteCategory, UpdateCategory, TotalPerCategory, AmountPerCategory, FetchAmountPerCategory };

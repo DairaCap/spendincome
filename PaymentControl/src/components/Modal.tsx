@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './Modal.css';
 // 1. IMPORTANTE: Importamos también el servicio de actualización
 import { createSpending, updateSpending } from '../interfaces/SpendingInterface';
-
+import '../pages/Home.css'; // Para reutilizar estilos de formulario
 /*
  * @author: Daira
  * @date: 2026-01-22

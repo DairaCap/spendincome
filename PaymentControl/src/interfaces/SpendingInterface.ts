@@ -31,10 +31,10 @@ const SpendigFromAPI = (data: any) => {
  */
 const FetchSpending = async (): Promise<SpendingInterface[]> => {
 
-    return new Promise(async(resolve,reject) => {
+    return new Promise(async (resolve, reject) => {
         try {
             const response = await fetch('http://localhost:8081/spendings');
-            debugger
+            // debugger
             if (!response.ok) {
                 throw new Error('Network response was not ok');
             }
@@ -85,14 +85,14 @@ const deleteSpending = async (id: number): Promise<void> => {
             }
         } catch (error) {
             reject(error);
-        }   
+        }
     });
 }
 // Agrega esto junto a tus otras funciones
 const updateSpending = async (id: number | string, updatedSpending: any) => {
     try {
         const response = await fetch(`http://localhost:8081/spendings/${id}`, {
-            method: 'PUT', 
+            method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(updatedSpending)
         });
@@ -110,26 +110,26 @@ const updateSpending = async (id: number | string, updatedSpending: any) => {
 const TotalSpendings = async (date: Date): Promise<number> => {
     // Obtenemos YYYY-MM-DD
     const formattedDate = date.toISOString().split('T')[0];
-    
+
     const response = await fetch(`http://localhost:8081/spendings/totalSpendings?date=${formattedDate}`);
-    
+
     if (!response.ok) {
         throw new Error('Network response was not ok');
     }
 
-    return await response.json(); 
+    return await response.json();
 };
 const TotalMissingSpendings = async (date: Date): Promise<number> => {
     // Obtenemos YYYY-MM-DD
     const formattedDate = date.toISOString().split('T')[0];
-    
+
     const response = await fetch(`http://localhost:8081/spendings/totalMissingSpendings?date=${formattedDate}`);
-    
+
     if (!response.ok) {
         throw new Error('Network response was not ok');
     }
 
-    return await response.json(); 
+    return await response.json();
 };
 const getSpendingsByDate = async (date: Date, type: string, paid: boolean): Promise<number> => {
     const formattedDate = date.toISOString().split('T')[0];
@@ -139,5 +139,41 @@ const getSpendingsByDate = async (date: Date, type: string, paid: boolean): Prom
     }
     return await response.json();
 };
+const getSpendingResumeByDate = async (date: Date, view: string) => {
+    const formattedDate = date.toISOString().split('T')[0];
+    // Ahora solo haces UNA consulta al microservicio que creaste
+    const response = await fetch(`http://localhost:8081/spendings/spendingResumePerPeriod?date=${formattedDate}&period=${view}`);
+    const result = await response.json();
+    if (!response.ok) {
+        throw new Error(result);
+    }
 
-export { FetchSpending, createSpending, deleteSpending,updateSpending,TotalSpendings,TotalMissingSpendings, getSpendingsByDate };
+    return await response.json();
+}
+
+const fetchData = async (baseDate: Date, view: string) => {
+    var chartData;
+    try {
+        const formattedDate = baseDate.toISOString().split('T')[0];
+        // Ahora solo haces UNA consulta al microservicio que creaste
+        const response = await fetch(`http://tu-microservicio/spending/resume?date=${formattedDate}&period=${view}`);
+        const result = await response.json();
+
+        // El micro ya te devuelve el 'name' (ej: "Lun 2") y el 'spent'
+        // Solo mapeamos para que coincida con lo que espera Recharts
+        chartData = result.map((item: any) => ({
+            name: item.name,
+            Gastado: item.spent,
+            // El presupuesto lo calculas aquí o lo traes también del back
+            Presupuesto: item.budget || 0,
+            isCurrent: new Date(item.date).toDateString() === new Date().toDateString()
+        }));
+
+    } catch (error) {
+        console.error("Error al obtener datos:", error);
+    }
+
+    return chartData;
+};
+
+export { fetchData, FetchSpending, createSpending, deleteSpending, updateSpending, TotalSpendings, TotalMissingSpendings, getSpendingsByDate, getSpendingResumeByDate };

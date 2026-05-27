@@ -1,0 +1,337 @@
+<!-- /**
+* @fileoverview Simulación de un analizador léxico
+* @author       Daira Aimé Calzada Pérez
+* DESCRIPCIÓN:
+* Este script simula un analizador léxico
+
+    --- Recomiendo abrirlo con VSC
+        click derecho sobre el archivo y 
+        "Abrir con Live Server" (descargar la extención de VSC "Live Server")
+*/ -->
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Analizador Léxico</title>
+    <style>
+        /* Paleta de colores y estructura general */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #d1d1d1;
+            color: #1a1a1a;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .header-controls {
+            width: 100%;
+            box-sizing: border-box;
+            background: #141414;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+            margin-bottom: 3rem;
+        }
+
+        /* Mis datos */
+        .datos-alumno {
+            font-size: 15px;
+            line-height: 1.6;
+            border-left: 4px solid #7a7a7a;
+            padding-left: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dato-label {
+            font-weight: bold;
+            color: #b5b5b5;
+            margin-right: 5px;
+        }
+
+        .fecha-grupo {
+            display: flex;
+            gap: 20px;
+        }
+
+        .contenedor {
+            background-color: #ffffff;
+            width: 95%;
+            max-width: 950px; /* Contenedor más ancho para las 3 columnas */
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            text-align: center;
+            color: #000000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .panel {
+            background-color: #f7f7f7;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            color: #333333;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #999;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #000000;
+            font-family: monospace;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #000000;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .botones-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            border-radius: 15px;
+
+        }
+
+        button:hover { background-color: #555555; }
+
+        .btn-secundario {
+            background-color: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            border-radius: 15px;
+        }
+
+        .btn-secundario:hover {
+            background-color: #e6e6e6;
+            color: #000000;
+        }
+
+        /* Estilos de los resultados en 3 columnas */
+        .resultado-grid {
+            display: grid;
+            /* Se adapta automáticamente, pero idealmente muestra 3 columnas */
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 1rem;
+        }
+
+        .caja-resultado {
+            background-color: #e6e6e6;
+            border-top: 4px solid #000000; /* Borde arriba para que parezca panel */
+            padding: 1rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            height: 250px;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .caja-resultado h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            font-family: 'Segoe UI', sans-serif; /* Título normal para diferenciar */
+        }
+
+        .relacion-tupla {
+            display: inline-block;
+            background: #d1d1d1;
+            padding: 4px 6px;
+            margin: 3px 2px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .leyenda-lista {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .leyenda-lista li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #cccccc;
+        }
+
+        .leyenda-lista li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header-controls">
+        <div class="datos-alumno">
+            <div><span class="dato-label">NOMBRE:</span> Daira Aimé Calzada Pérez</div>
+            <div><span class="dato-label">MATERIA:</span>Compiladores</div>
+            <div class="fecha-grupo">
+                <span><span class="dato-label">GRUPO:</span> 3</span> 
+                <span><span class="dato-label">FECHA:</span> 09/03/2026</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="contenedor">
+        <h2>Simulador de Analizador Léxico</h2>
+
+        <div class="panel">
+            <h3>Ingresa el código fuente</h3>
+            <textarea id="inputCodigo" placeholder="Escribe el código a analizar aquí..."></textarea>
+            
+            <div class="botones-container">
+                <button class="btn-secundario" onclick="cargarCodigo()">Cargar Código de Prueba</button>
+                <button onclick="ejecutarAnalisisLexico()">Analizar Léxico</button>
+            </div>
+        </div>
+
+        <div class="resultado-grid" id="areaResultados" style="display: none;">
+            
+            <div class="caja-resultado">
+                <h4>Clases Léxicas</h4>
+                <ul class="leyenda-lista">
+                    <li><strong>1</strong> - Palabra Reservada</li>
+                    <li><strong>2</strong> - Identificador (ID)</li>
+                    <li><strong>3</strong> - Número</li>
+                    <li><strong>4</strong> - Operador</li>
+                    <li><strong>5</strong> - Puntuación</li>
+                </ul>
+            </div>
+
+            <div class="caja-resultado" id="outSimbolos"></div>
+            
+            <div class="caja-resultado" id="outRelaciones"></div>
+        </div>
+    </div>
+
+    <script>
+        // Función para inyectar código de prueba
+        function cargarCodigo() {
+            const codigoPrueba = 
+`// Calculo del area de un triangulo
+int base = 10;
+float altura = 5.5;
+
+/* La formula es base * altura / 2 */
+float area = (base * altura) / 2;`;
+            document.getElementById('inputCodigo').value = codigoPrueba;
+        }
+
+        function ejecutarAnalisisLexico() {
+            let input = document.getElementById('inputCodigo').value;
+            const areaResultados = document.getElementById('areaResultados');
+            const outSimbolos = document.getElementById('outSimbolos');
+            const outRelaciones = document.getElementById('outRelaciones');
+
+            if (!input.trim()) {
+                alert("Por favor, ingresa o carga un código para analizar.");
+                return;
+            }
+
+            // 1. Preprocesamiento: Eliminar comentarios
+            input = input.replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
+
+            // 2. Expresión regular para clasificar los tokens
+            const regex = /\b(int|float|char|if|else|while|for|return|void|const|let|var|function)\b|([a-zA-Z_]\w*)|(\d+\.\d+|\d+)|([=+\-*/<>!]+)|([{};(),.\[\]])|("[^"]*"|'[^']*')/g;
+            
+            let tokens = [];
+            let tablaSimbolos = [];
+            let match;
+
+            // 3. Extracción y catalogación
+            while ((match = regex.exec(input)) !== null) {
+                if (match[1]) {
+                    // Palabra Reservada (Clase 1)
+                    tokens.push(`<span class='relacion-tupla'>&lt;1, ${match[1]}&gt;</span>`);
+                } else if (match[2]) {
+                    // Identificador (Clase 2)
+                    let nombreVar = match[2];
+                    let indice = tablaSimbolos.indexOf(nombreVar);
+                    
+                    if (indice === -1) {
+                        tablaSimbolos.push(nombreVar);
+                        indice = tablaSimbolos.length - 1;
+                    }
+                    tokens.push(`<span class='relacion-tupla'>&lt;2, id_${indice + 1}&gt;</span>`);
+                } else if (match[3]) {
+                    // Número (Clase 3)
+                    tokens.push(`<span class='relacion-tupla'>&lt;3, ${match[3]}&gt;</span>`);
+                } else if (match[4]) {
+                    // Operador (Clase 4)
+                    tokens.push(`<span class='relacion-tupla'>&lt;4, ${match[4]}&gt;</span>`);
+                } else if (match[5]) {
+                    // Puntuación (Clase 5)
+                    tokens.push(`<span class='relacion-tupla'>&lt;5, ${match[5]}&gt;</span>`);
+                }
+            }
+
+            // 4. Mostrar resultados en la interfaz
+            areaResultados.style.display = "grid";
+
+            // Construir HTML de la Tabla de Símbolos
+            let htmlSimbolos = "<h4>Tabla de Símbolos</h4>";
+            if (tablaSimbolos.length === 0) {
+                htmlSimbolos += "<em>Vacía (no hay identificadores)</em>";
+            } else {
+                tablaSimbolos.forEach((simbolo, index) => {
+                    htmlSimbolos += `<div style="padding: 4px 0; border-bottom: 1px dashed #ccc;"><strong>id_${index + 1}:</strong> ${simbolo}</div>`;
+                });
+            }
+            outSimbolos.innerHTML = htmlSimbolos;
+
+            // Construir HTML de la Secuencia de Relaciones
+            let htmlRelaciones = "<h4>Secuencia de Tokens</h4>";
+            htmlRelaciones += tokens.join(" ");
+            outRelaciones.innerHTML = htmlRelaciones;
+        }
+    </script>
+</body>
+
+</html>

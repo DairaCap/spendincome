@@ -1,8 +1,9 @@
 package com.spendincomes.daos.implement;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.time.LocalDate;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.spendincomes.daos.interfaces.IncomeDao;
 import com.spendincomes.models.Income;
+import com.spendincomes.models.IncomeResume;
 
 @Repository
 public class IncomeDaoImp implements IncomeDao {
@@ -33,8 +35,7 @@ public class IncomeDaoImp implements IncomeDao {
                 income.getCategory_id(),
                 // income.getUser_id(),
                 income.getType(),
-                income.isGlobal()
-        );
+                income.isGlobal());
         income.setId(newId);
         return income;
     }
@@ -148,23 +149,72 @@ public class IncomeDaoImp implements IncomeDao {
         });
 
     }
+
     @Override
     public long totalIncomes(LocalDate date) {
         String sql = "SELECT SUM(amount) FROM income WHERE EXTRACT(MONTH FROM payment_date) = EXTRACT(MONTH FROM ?) AND paid = TRUE AND EXTRACT(YEAR FROM payment_date) = EXTRACT(YEAR FROM ?)";
         return jdbcTemplate.queryForObject(sql, Long.class, date, date);
     }
+
     @Override
     public long totalMissingIncomes(LocalDate date) {
         String sql = "SELECT SUM(amount) FROM income WHERE EXTRACT(MONTH FROM limit_date) = EXTRACT(MONTH FROM ?) AND paid = FALSE AND EXTRACT(YEAR FROM limit_date) = EXTRACT(YEAR FROM ?)";
         return jdbcTemplate.queryForObject(sql, Long.class, date, date);
     }
+
     @Override
     public long totalIncomesByDate(LocalDate date, LocalDate endDate, boolean paid) {
         String sql = "SELECT COALESCE(SUM(amount), 0) FROM income WHERE payment_date BETWEEN ? AND ? AND paid = ?";
         return jdbcTemplate.queryForObject(sql, Long.class, date, endDate, paid);
     }
 
+    @Override
+    public List<IncomeResume> getIncomeResumePerDay(LocalDate startDate, LocalDate endDate) {
+        String sql = "SELECT dias.dia::date AS dia, COALESCE(SUM(i.amount), 0) AS total_dia " +
+                "FROM (SELECT generate_series(?::date, ?::date, '1 day'::interval) AS dia) AS dias " +
+                "LEFT JOIN income i ON DATE_TRUNC('day', i.payment_date)::date = dias.dia " +
+                "AND i.paid = TRUE " +
+                "GROUP BY dias.dia " +
+                "ORDER BY dias.dia";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            IncomeResume resume = new IncomeResume();
+            resume.setDate(rs.getDate("dia").toLocalDate());
+            resume.setIncome(rs.getDouble("total_dia"));
+            return resume;
+        }, startDate, endDate);
+    }
 
+    @Override
+    public List<IncomeResume> getIncomeResumePerWeek(LocalDate startDate, LocalDate endDate) {
+        String sql = "SELECT DATE_TRUNC('week', payment_date)::date AS semana, SUM(amount) AS total_semana FROM income WHERE payment_date BETWEEN ? AND ? AND paid = TRUE GROUP BY DATE_TRUNC('week', payment_date)::date ORDER BY semana ";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            IncomeResume resume = new IncomeResume();
+            resume.setDate(rs.getDate("semana").toLocalDate());
+            resume.setIncome(rs.getDouble("total_semana"));
+            return resume;
+        }, startDate, endDate);
+    }
 
+    @Override
+    public List<IncomeResume> getIncomeResumePerMonth(LocalDate startDate, LocalDate endDate) {
+        String sql = "SELECT DATE_TRUNC('month', payment_date)::date AS mes, SUM(amount) AS total_mes FROM income WHERE payment_date BETWEEN ? AND ? AND paid = TRUE GROUP BY DATE_TRUNC('month', payment_date)::date ORDER BY mes ";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            IncomeResume resume = new IncomeResume();
+            resume.setDate(rs.getDate("mes").toLocalDate());
+            resume.setIncome(rs.getDouble("total_mes"));
+            return resume;
+        }, startDate, endDate);
+    }
+
+    @Override
+    public List<IncomeResume> getIncomeResumePerYear(LocalDate startDate, LocalDate endDate) {
+        String sql = "SELECT DATE_TRUNC('year', payment_date)::date AS anio, SUM(amount) AS total_anio FROM income WHERE payment_date BETWEEN ? AND ? AND paid = TRUE GROUP BY DATE_TRUNC('year', payment_date)::date ORDER BY anio ";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            IncomeResume resume = new IncomeResume();
+            resume.setDate(rs.getDate("anio").toLocalDate());
+            resume.setIncome(rs.getDouble("total_anio"));
+            return resume;
+        }, startDate, endDate);
+    }
 
 }

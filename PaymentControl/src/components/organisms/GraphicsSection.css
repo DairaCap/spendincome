@@ -1,0 +1,18 @@
+.graphics-container {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+/* Nota: La clase .general la compartes con BalanceOverview, 
+así que puedes dejarla en un archivo global (como index.css) 
+o repetirla aquí si prefieres que cada componente sea 100% independiente */
+.general {
+    display: flex;
+    margin: 5px;
+    backdrop-filter: blur(10px); 
+    background-color: rgba(240, 248, 255, 0.253);
+    border-radius: 20px;
+    padding: 10px;
+    flex: 1 1 0;
+    justify-content: flex-end;
+}

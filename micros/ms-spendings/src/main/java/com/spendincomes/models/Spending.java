@@ -2,7 +2,7 @@ package com.spendincomes.models;
 import java.util.Date;
 
 import lombok.Data;
-
+ 
 @Data
 public class Spending {
     private long id;

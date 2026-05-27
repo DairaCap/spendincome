@@ -71,7 +71,9 @@ const CreateIncome = async (newIncome: any): Promise<incomeInterface> => {
         }
     });
 };
-
+/*
+ *
+ */
 const DeleteIncome = async (id: number): Promise<void> => {
     return new Promise(async (resolve, reject) => {
         try {

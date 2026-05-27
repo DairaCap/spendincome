@@ -1,85 +1,59 @@
-import { useEffect, useState } from "react";
-import type SpendingInterface from "../interfaces/SpendingInterface";
-import { FetchSpending } from "../interfaces/SpendingInterface";
+
+import UseSpendingData from "../hooks/UseSpendingData";
+import BalanceOverview from "../components/organisms/BalanceOverView";
+import GraphicsSection from "../components/organisms/GraphicsSection";
+import TransactionsList from "../components/organisms/TransactionsList";
+import ButtonAdd from "../components/atoms/Buttons/ButtonAdd";
+import Add from "../components/organisms/Add";
 import './Home.css';
-import Spending from "../components/atoms/Spending";
-import ButtonAdd from "../components/atoms/ButtonAdd";
-import Modal from "../components/Modal";
-import Add from "../components/Add";
+import { useState } from "react";
 
-
-/*
- * @author: Daira
- * @date: 2026-01-22
- * @description: Home page corregida (Sin bucle infinito y con ID real)
- */
 
 const Home = () => {
-    const [spending, setSpending] = useState<SpendingInterface[]>([]);
+    
+    const {
+        spending, totalIncomes, totalSpendings,
+        totalMissingSpendings, totalMissingIncomes,
+        amountPerCategory, handleSuccess
+    } = UseSpendingData();
+
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingItem, setEditingItem] = useState<SpendingInterface | null>(null);
-
-    // 1. VARIABLE INTERRUPTOR: Para controlar cuándo recargar
-    const [refresh, setRefresh] = useState(false);
-
-    useEffect(() => {
-        FetchSpending().then((data: SpendingInterface[]) => {
-            setSpending(data);
-        }).catch((error) => {
-            console.error("Error fetching spending data:", error);
-        });
-        // 2. CORRECCIÓN DEL BUCLE: Solo recarga si cambia 'refresh', no 'spending'
-    }, [refresh]);
-
-    // 3. FUNCIÓN DE RECARGA: Simplemente cambiamos el interruptor
-    const handleSuccess = () => {
-        setRefresh(!refresh);
-    };
-    const handleEditClick = (item: SpendingInterface) => {
-        setEditingItem(item); // Guardamos el gasto seleccionado
-        setIsModalOpen(true); // Abrimos el modal
+    const handleEditClick = () => {
+        setIsModalOpen(true);
     };
 
+    return (
+        <div className="home-container">
+            <BalanceOverview
+                incomes={totalIncomes}
+                spendings={totalSpendings}
+                missingIncomes={totalMissingIncomes}
+                missingSpendings={totalMissingSpendings}
+            />
 
-    const renderSpending = (item: SpendingInterface) => {
-        return <Spending
-            id={Number(item.id)}
-            key={item.id}
-            name={item.name}
-            description={item.description}
-            mount={item.amount}
-            category={item.category}
-            onDeleted={handleSuccess}
-            onEdit={() => handleEditClick(item)}
-        />
-    };
+            <div className="vision">
+                <GraphicsSection
+                    amountPerCategory={amountPerCategory}
+                />
 
-    return <div className="home-container">
-        <div className="resent-spending-list">
-            {spending.map(renderSpending)}
-        </div>
-        <div className="spending-vision">
-            <div className="spending-graph">
-                Visión de gastos
+                <TransactionsList
+                    items={spending}
+                    onSuccess={handleSuccess}
+                    onEdit={handleEditClick}
+                />
             </div>
-            <div className="spending-marker">
-                Marcador de límites
-            </div>
-        </div>
-        <div className='button-add'>
-            <ButtonAdd onClick={() => setIsModalOpen(true)} />
-        </div>
-        <Add
-            onSuccess={handleSuccess}
-            isOpen={isModalOpen}
-            onClose={() => {
-                setIsModalOpen(false);
-                setEditingItem(null); 
-            }}
-            spendingToEdit={editingItem}
 
-        />
-    </div>;
+            <div className='button-add'>
+                <ButtonAdd onClick={() => setIsModalOpen(true)} />
+            </div>
+
+            <Add
+                isOpen={isModalOpen}
+                onSuccess={handleSuccess}
+                onClose={() => setIsModalOpen(false)}
+            />
+        </div>
+    );
 }
 
 export default Home;

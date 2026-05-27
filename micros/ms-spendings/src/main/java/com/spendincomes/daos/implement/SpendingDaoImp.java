@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import com.spendincomes.daos.interfaces.SpendingDao;
 import com.spendincomes.models.Spending;
+import com.spendincomes.models.SpendingResume;
 
 @Repository
 public class SpendingDaoImp implements SpendingDao {
@@ -127,21 +128,95 @@ public class SpendingDaoImp implements SpendingDao {
     }
 
     @Override
+    // Método para calcular el total de gastos pagados en un mes específico
     public long totalSpendings(LocalDate date) {
         String sql = "SELECT SUM(amount) FROM spending WHERE EXTRACT(MONTH FROM payment_date) = EXTRACT(MONTH FROM ?) AND EXTRACT(YEAR FROM payment_date) = EXTRACT(YEAR FROM ?) AND paid = TRUE";
         return jdbcTemplate.queryForObject(sql, Long.class, date, date);
     }
 
     @Override
+    // Método para calcular el total de gastos pendientes en un mes específico
     public long totalMissingSpendings(LocalDate date) {
         String sql = "SELECT SUM(amount) FROM spending WHERE EXTRACT(MONTH FROM limit_date) = EXTRACT(MONTH FROM ?) AND EXTRACT(YEAR FROM limit_date) = EXTRACT(YEAR FROM ?) AND paid = FALSE";
         return jdbcTemplate.queryForObject(sql, Long.class, date, date);
     }
 
     @Override
+    // Método para calcular el total de gastos pagados o pendientes en un rango de
+    // fechas
     public long totalSpendingsByDate(LocalDate date, LocalDate endDate, boolean paid) {
         String sql = "SELECT COALESCE(SUM(amount), 0) FROM spending WHERE payment_date BETWEEN ? AND ? AND paid = ?";
         return jdbcTemplate.queryForObject(sql, Long.class, date, endDate, paid);
+    }
+
+    @Override
+    public List<SpendingResume> getSpendingResumePerDay(LocalDate starDate, LocalDate endDate) {
+        String sql = "SELECT dias.dia::date AS dia, COALESCE(SUM(s.amount), 0) AS total_dia " +
+                "FROM (SELECT generate_series(?::date, ?::date, '1 day'::interval) AS dia) AS dias " +
+                "LEFT JOIN spending s ON DATE_TRUNC('day', s.payment_date)::date = dias.dia " +
+                "AND s.paid = TRUE " +
+                "GROUP BY dias.dia " +
+                "ORDER BY dias.dia";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            SpendingResume resume = new SpendingResume();
+            resume.setDate(rs.getDate("dia").toLocalDate());
+            resume.setSpent(rs.getDouble("total_dia"));
+            return resume;
+        }, starDate, endDate);
+    }
+
+    @Override
+    public List<SpendingResume> getSpendingResumePerWeek(LocalDate starDate, LocalDate endDate) {
+        String sql = "SELECT DATE_TRUNC('week', payment_date)::date AS semana, SUM(amount) AS total_semana FROM spending WHERE payment_date BETWEEN ? AND ? AND paid = TRUE GROUP BY DATE_TRUNC('week', payment_date)::date ORDER BY semana ";
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            SpendingResume resume = new SpendingResume();
+            resume.setDate(rs.getDate("semana").toLocalDate());
+            resume.setSpent(rs.getDouble("total_semana"));
+            return resume;
+        }, starDate, endDate);
+    }
+
+    @Override
+    public List<SpendingResume> getSpendingResumePerMonth(LocalDate startDate, LocalDate endDate) {
+        // 1. Cambiamos el alias a "mes" para que coincida con rs.getDate("mes")
+        // 2. Usamos cast explícito ::date en los parámetros ?
+        String sql = "SELECT meses.mes::date AS mes, COALESCE(SUM(s.amount), 0) AS total_mes " +
+                "FROM (SELECT generate_series(?::date, ?::date, '1 month'::interval) AS mes) AS meses " +
+                "LEFT JOIN spending s ON DATE_TRUNC('month', s.payment_date)::date = meses.mes " +
+                "AND s.paid = TRUE " +
+                "GROUP BY meses.mes " +
+                "ORDER BY meses.mes";
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            SpendingResume resume = new SpendingResume();
+            // Usamos el nombre de columna "mes" que definimos arriba
+            resume.setDate(rs.getDate("mes").toLocalDate());
+            // Usamos el nombre de columna "total_mes"
+            resume.setSpent(rs.getDouble("total_mes"));
+            return resume;
+        }, startDate, endDate);
+    }
+
+    @Override
+    public List<SpendingResume> getSpendingResumePerYear(LocalDate starDate, LocalDate endDate) {
+        // Usamos DATE_TRUNC en la serie para que los años generados sean siempre
+        // YYYY-01-01
+        String sql = "SELECT anios.anio::date AS anio, COALESCE(SUM(s.amount), 0) AS total_anio " +
+                "FROM (SELECT DATE_TRUNC('year', generate_series(?::date, ?::date, '1 year'::interval)) AS anio) AS anios "
+                +
+                "LEFT JOIN spending s ON DATE_TRUNC('year', s.payment_date) = anios.anio " +
+                "AND s.paid = TRUE " +
+                "GROUP BY anios.anio " +
+                "ORDER BY anios.anio";
+
+        return jdbcTemplate.query(sql, (rs, rowNum) -> {
+            SpendingResume resume = new SpendingResume();
+            resume.setDate(rs.getDate("anio").toLocalDate());
+            // Seteamos el nombre como el año (ej. "2025") para que el front lo use fácil
+            resume.setName(String.valueOf(resume.getDate().getYear()));
+            resume.setSpent(rs.getDouble("total_anio"));
+            return resume;
+        }, starDate, endDate);
     }
 
 }

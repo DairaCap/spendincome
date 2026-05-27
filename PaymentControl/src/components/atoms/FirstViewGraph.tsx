@@ -1,4 +1,4 @@
-import PieSpendings from "../graphics/PieSpendings";
+import PieSpendings from "../organisms/graphics/PieSpendings";
 import { ArrowUp } from "lucide-react";
 interface FirstViewGraphProps {
     name: string;

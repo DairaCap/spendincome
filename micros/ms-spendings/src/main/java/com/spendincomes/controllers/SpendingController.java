@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.spendincomes.models.Spending;
+import com.spendincomes.models.SpendingResume;
 import com.spendincomes.services.interfaces.SpendingService;
 
 @RestController
@@ -92,5 +93,15 @@ public class SpendingController {
         long totalSpendingsByDate = spendingService.totalSpendingsByDate(date, paid,type);
         return ResponseEntity.ok(totalSpendingsByDate);
     }
+
+    @GetMapping("/spendingResumePerPeriod")
+    public ResponseEntity<List<SpendingResume>> getSpendingResumePerPeriod(
+        @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+        @RequestParam("period") String period
+    ){
+        List<SpendingResume> spendingResumePerPeriod = spendingService.getSpendingResumePerPeriod(date, period);
+        return ResponseEntity.ok(spendingResumePerPeriod);
+    } 
+    
 
 }

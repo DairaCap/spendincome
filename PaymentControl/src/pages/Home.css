@@ -1,30 +1,97 @@
-.home-container{
+.home-container {
     display: flex;
-    gap: 10px;
-    height: 100%;
-    overflow: hidden;
-    position: relative;
-}
-.resent-spending-list{
-    flex:1 1 auto;
-    overflow-y: auto; 
+    overflow: scroll;
     scrollbar-width: none;
 
-    width: 350px;
 }
-.spending-vision{
-    flex:1 1 auto;
-    margin-left: 10px;
+
+.global {
+    width: 25vw;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 1%;
+    box-sizing: border-box;
 }
-.spending-graph{
-    border: 1px solid black;
-    height: 200px;
+
+.general {
+    display: flex;
+    margin: 5px;
+    backdrop-filter: blur(10px);
+    background-color: rgba(240, 248, 255, 0.253);
+    border-radius: 20px;
+    padding: 10px;
+    flex: 1 1 0;
+    /* CRECER | ENCOGER | BASE (0 significa ignorar contenido) */
+    justify-content: flex-end;
 }
-.spending-marker{
-    border: 1px solid black;
-    height: 100px;
+
+.general-text {
+    justify-content: center;
+    align-self: center;
+    font-size: 1.3em;
+    font-weight: bold;
 }
+
+.general-detail-text {
+    align-self: center;
+    font-size: 0.8em;
+    font-weight: normal;
+    font-weight: bold;
+    color: rgb(83, 83, 83);
+}
+
+.pie-container {
+    display: flex;
+    width: 50%;
+    height: 100%;
+    justify-content: flex-start;
+
+}
+
+.vision {
+    flex-grow: 1;
+    margin: 5px;
+    display: flex;
+    flex-direction: column;
+}
+
+.graphics-container {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.graphics {
+    flex-grow: 1;
+    margin: 10px;
+    height: 250px;
+}
+
+.details-container {
+    display: flex;
+    overflow-y: scroll;
+    scrollbar-width: none;
+    backdrop-filter: blur(10px);
+    background-color: rgba(240, 248, 255, 0.253);
+    border-radius: 20px;
+}
+
+.spendings {
+    /* border:3px solid red; */
+    margin: 0px;
+    padding: 10px 5px 10px 10px;
+    overflow-y: scroll;
+    scrollbar-width: none;
+    flex-grow: 1;
+}
+
+.incomes {
+    /* border:3px solid blue; */
+    margin: 0px;
+    padding: 10px 10px 10px 5px;
+    /* CRECER | ENCOGER | BASE (0 significa ignorar contenido) */
+
+
+    overflow-y: scroll;
+    scrollbar-width: none;
+    flex-grow: 1;
+}
+

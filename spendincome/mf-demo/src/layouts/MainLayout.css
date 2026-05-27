@@ -1,0 +1,140 @@
+/* --- LAYOUT BASE Y SCROLL ESTÁTICO --- */
+.app-container {
+    display: grid;
+    grid-template-areas:
+        "sidebar header"
+        "sidebar content";
+    /* grid-template-rows: 60px 1fr;
+    grid-template-columns: 200px 1fr; */
+    /* Un poco más de espacio para la sidebar */
+    height: 100%;
+    width: 100%;
+
+    /* ESPACIO PARA LAS SOMBRAS: */
+    padding: 20px;
+    gap: 25px;
+    /* Espacio entre los paneles para que las sombras no se encimen */
+
+    box-sizing: border-box;
+    background-color: #edf0f3;
+    overflow: hidden;
+    /* transition: [propiedad] [duración] [función-de-tiempo] [retardo]; */
+    transition: grid-template-columns 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    grid-template-rows: 60px 1fr;
+    grid-template-columns: 180px 1fr;
+    /* Ancho expandido */
+}
+
+.main-layout {
+    padding: 5px;
+    background-color: #dbe2e8;
+    height: 100vh;
+
+}
+
+.app-container.collapsed {
+    grid-template-columns: 70px 1fr;
+    /* Ancho contraído */
+}
+
+.app-container.collapsed .link-text {
+    opacity: 0;
+    display: none;
+}
+
+/* --- EL CONTENIDO QUE SÍ HACE SCROLL --- */
+.main-content {
+    grid-area: content;
+    overflow-y: auto;
+    height: 100%;
+    min-height: 0;
+
+}
+
+
+/* --- HEADER Y NAVEGACIÓN SUPERIOR --- */
+.header {
+    grid-area: header;
+    background: var(--bg-color);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    height: 60px;
+}
+
+/* Grupo Izquierdo */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-left h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.btn-menu {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    padding: 5px;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.btn-menu:hover {
+    background: rgba(0, 245, 212, 0.1);
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.2);
+}
+
+/* Grupo Derecho */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+/* Buscador y Avatar */
+.search-box {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 245, 212, 0.2);
+    padding: 5px 15px;
+    border-radius: 20px;
+    gap: 10px;
+}
+
+.search-box input {
+    background: transparent;
+    border: none;
+    color: white;
+    outline: none;
+    font-size: 0.9rem;
+    width: 200px;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    color: var(--text-dim);
+}
+
+.user-avatar {
+    width: 35px;
+    height: 35px;
+    background: var(--grad-metallic);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg-deep);
+    font-weight: bold;
+}

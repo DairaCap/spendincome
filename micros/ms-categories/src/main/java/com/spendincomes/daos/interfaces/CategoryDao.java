@@ -15,12 +15,9 @@ public interface CategoryDao{
     public List<Category> findAllCategories();
     public List<Category> findAllCategoriesByType(String type);
     public void deleteCategory(Long categoryID);
-    // public Category updateCategory (Long categoryID, Category category) ; 
     public Optional<Category> findById(Long id);
     public double totalPerCategory(Long categoryID, LocalDate date, Boolean paid,String type);
     public List<AmountPerCategory> amountPerCategory(LocalDate date, LocalDate endDate, String type);
-    // public List<Category> monthCategories();
-    // public long totalCategories(LocalDate date);
-    // public long totalMissingCategories(LocalDate date);
+    
 
 }

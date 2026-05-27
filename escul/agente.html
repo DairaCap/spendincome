@@ -1,0 +1,265 @@
+<!-- /**
+* @fileoverview Implementación de un Autómata Celular Unidimensional (Regla 126).
+* @author       Daira Aimé Calzada Pérez
+* DESCRIPCIÓN:
+* Este script simula la evolución de un autómata elemental utilizando una tabla 
+* de transición para generar patrones fractales (Triángulo de Sierpinski).
+* Optimizado para renderizado en HTML5 Canvas con lógica de mundo toroidal.
+
+    --- Recomiendo abrirlo con VSC
+        click derecho sobre el archivo y 
+        "Abrir con Live Server" (descargar la extención de VSC "Live Server")
+*/ -->
+
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Criptográfico del Agente</title>
+    <style>
+        /* Paleta de colores: Escala de grises, blanco y negro */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #d1d1d1;
+            color: #1a1a1a;
+            margin: 0;
+            padding: 0;
+            /* Quitamos el padding global para que el header toque los bordes */
+            display: flex;
+            flex-direction: column;
+            /* Apila el header y el contenedor verticalmente */
+            align-items: center;
+            /* Centra el contenido horizontalmente */
+            min-height: 100vh;
+        }
+
+        .header-controls {
+            width: 100%;
+            /* Asegura que ocupe toda la pantalla de lado a lado */
+            box-sizing: border-box;
+            background: #141414;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+            margin-bottom: 3rem;
+            /* Espacio entre el header y la calculadora */
+        }
+
+        /* Mis datos */
+        .datos-alumno {
+            font-size: 15px;
+            line-height: 1.6;
+            border-left: 4px solid #7a7a7a;
+            padding-left: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dato-label {
+            font-weight: bold;
+            color: #b5b5b5;
+            /* Un gris más claro para que resalten las etiquetas */
+            margin-right: 5px;
+        }
+
+        .fecha-grupo {
+            display: flex;
+            gap: 20px;
+            /* Separación entre el grupo y la fecha */
+        }
+
+        .contenedor {
+            background-color: #ffffff;
+            width: 90%;
+            /* Ajuste para móviles */
+            max-width: 650px;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            text-align: center;
+            color: #000000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .panel {
+            background-color: #f7f7f7;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            color: #333333;
+            font-size: 1.1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #999;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #000000;
+            font-family: monospace;
+            resize: vertical;
+            margin-bottom: 1rem;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #000000;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #555555;
+        }
+
+        .resultado-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #e6e6e6;
+            border-left: 4px solid #000000;
+            min-height: 24px;
+            word-wrap: break-word;
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #000000;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header-controls">
+        <div class="datos-alumno">
+            <div><span class="dato-label">NOMBRE:</span> Daira Aimé Calzada Pérez</div>
+            <div><span class="dato-label">MATERIA:</span> Inteligencia Artificial</div>
+            <div class="fecha-grupo">
+                <span><span class="dato-label">GRUPO:</span> 9</span>
+                <span><span class="dato-label">FECHA:</span> 24/02/2026</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="contenedor">
+        <h2>Terminal del Agente</h2>
+
+        <div class="panel">
+            <h3>1. Codificar Mensaje (Texto a Números)</h3>
+            <textarea id="inputTexto" placeholder="Ejemplo: hola mundo"></textarea>
+            <button onclick="ejecutarCodificacion()">Codificar</button>
+            <div class="resultado-box" id="outputCodificado"></div>
+        </div>
+
+        <div class="panel">
+            <h3>2. Decodificar Mensaje (Números a Texto)</h3>
+            <textarea id="inputCodigo" placeholder="Ejemplo: 827370907164729373"></textarea>
+            <button onclick="ejecutarDecodificacion()">Decodificar</button>
+            <div class="resultado-box" id="outputDecodificado"></div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Diccionario de origen: Mapea cada letra a su coordenada en la tabla
+        const tablaCodificacion = {
+            'A': '90', 'B': '91', 'C': '92', 'D': '93', 'E': '94',
+            'F': '80', 'G': '81', 'H': '82', 'I': '83', 'J': '83', 'K': '84', // Nota: I y J comparten el '83'
+            'L': '70', 'M': '71', 'N': '72', 'O': '73', 'P': '74',
+            'Q': '60', 'R': '61', 'S': '62', 'T': '63', 'U': '64',
+            'V': '50', 'W': '51', 'X': '52', 'Y': '53', 'Z': '54'
+        };
+
+        // 2. Diccionario invertido: Se autogenera para buscar de Número -> Letra
+        const tablaDecodificacion = {};
+        for (const [letra, codigo] of Object.entries(tablaCodificacion)) {
+            // El 'if' asegura que la 'J' no sobrescriba a la 'I' en la coordenada 83
+            if (!tablaDecodificacion[codigo]) {
+                tablaDecodificacion[codigo] = letra;
+            }
+        }
+
+        function ejecutarCodificacion() {
+            // Captura lo que escribió el usuario
+            const input = document.getElementById('inputTexto').value;
+            const outputBox = document.getElementById('outputCodificado');
+
+            if (!input) {
+                outputBox.innerText = "Error: No hay texto para codificar.";
+                return;
+            }
+
+            // Normalización: Pasa a mayúsculas, elimina acentos (normalize + replace) y borra espacios
+            let normalizado = input.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, '');
+            let resultado = '';
+
+            // Recorre cada letra de la cadena ya limpia y concatena su valor numérico
+            for (let char of normalizado) {
+                if (tablaCodificacion[char]) {
+                    resultado += tablaCodificacion[char];
+                }
+            }
+            // Imprime el resultado en la interfaz
+            outputBox.innerText = resultado;
+        }
+
+        function ejecutarDecodificacion() {
+            const input = document.getElementById('inputCodigo').value;
+            const outputBox = document.getElementById('outputDecodificado');
+
+            if (!input) {
+                outputBox.innerText = "Error: No hay código para decodificar.";
+                return;
+            }
+
+            // Limpieza: Quita cualquier espacio que el usuario haya metido por error
+            let textoLimpio = input.replace(/\s+/g, '');
+            let resultado = '';
+
+            // Bucle de lectura: Avanza de 2 en 2 porque cada coordenada tiene 2 dígitos
+            for (let i = 0; i < textoLimpio.length; i += 2) {
+                // Extrae el par actual (ej. "82")
+                let par = textoLimpio.substring(i, i + 2);
+
+                // Busca el par en el diccionario invertido. Si no existe, imprime un '?'
+                if (tablaDecodificacion[par]) {
+                    resultado += tablaDecodificacion[par];
+                } else {
+                    resultado += '?';
+                }
+            }
+            outputBox.innerText = resultado;
+        }
+    </script>
+</body>
+
+</html>

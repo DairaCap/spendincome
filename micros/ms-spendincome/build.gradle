@@ -1,0 +1,67 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.2.5'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.spendincomes'
+version = '0.0.1-SNAPSHOT'
+description = 'Demo project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+dependencies {
+    // Spring Data JPA para el acceso a datos
+    
+    
+    // Driver de PostgreSQL para conectar con Supabase
+    
+    
+    // Recomendado: Lombok para ahorrarte escribir Getters/Setters
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // Para persistencia y base de datos
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // El error estaba aquí: debe ser starter-web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Lombok
+// Le dice a Java que la librería existe para que no marque error al importar
+    compileOnly 'org.projectlombok:lombok:1.18.44'
+    
+    // ESTA ES LA CLAVE: Le dice a Gradle que genere los getters/setters al compilar
+    annotationProcessor 'org.projectlombok:lombok:1.18.44'
+    
+    // (Opcional) Si haces pruebas unitarias, agrega estas dos también:
+    testCompileOnly 'org.projectlombok:lombok:1.18.44'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.44'
+
+    // Herramientas de desarrollo
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // El error también estaba aquí: debe ser starter-test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

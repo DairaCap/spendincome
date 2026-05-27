@@ -1,7 +1,8 @@
 package com.spendincomes.controllers;
 
-import java.util.List;
 import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -18,11 +19,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.spendincomes.models.Income;
+import com.spendincomes.models.IncomeResume;
 import com.spendincomes.services.interfaces.IncomeService;
 
 @RestController
 @RequestMapping("/incomes")
-@CrossOrigin(origins = "http://localhost:5173", methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE, RequestMethod.PUT})
+@CrossOrigin(origins = "http://localhost:5173", methods = { RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE,
+        RequestMethod.PUT })
 
 public class IncomeController {
 
@@ -68,36 +71,37 @@ public class IncomeController {
 
     @GetMapping("/totalIncomes")
     public ResponseEntity<Long> totalIncomes(
-        @RequestParam("date") 
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) 
-        LocalDate date
-    ) {
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         long totalIncomes = incomeService.totalIncomes(date);
         return ResponseEntity.ok(totalIncomes);
     }
 
     @GetMapping("/totalMissingIncomes")
     public ResponseEntity<Long> totalMissingIncomes(
-        @RequestParam("date") 
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) 
-        LocalDate date
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
 
     ) {
         long totalMissingIncomes = incomeService.totalMissingIncomes(date);
         return ResponseEntity.ok(totalMissingIncomes);
     }
-    
+
     @GetMapping("/totalIncomesByDate")
     public ResponseEntity<Long> totalIncomesByDate(
-        @RequestParam ("date")@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) 
-        LocalDate date,
-        @RequestParam("paid") boolean paid,
-        @RequestParam ("type")
-        String type
-        
-    ){
-        long totalIncomesByDate = incomeService.totalIncomesByDate(date, paid,type);
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam("paid") boolean paid,
+            @RequestParam("type") String type
+
+    ) {
+        long totalIncomesByDate = incomeService.totalIncomesByDate(date, paid, type);
         return ResponseEntity.ok(totalIncomesByDate);
+    }
+
+    @GetMapping("/getIncomeResumePerPeriod")
+    public ResponseEntity<List<IncomeResume>> getIncomeResumePerPeriod(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam("period") String period) {
+        List<IncomeResume> incomeResume = incomeService.getIncomeResumePerPeriod(date, period);
+        return ResponseEntity.ok(incomeResume);
     }
 
 }

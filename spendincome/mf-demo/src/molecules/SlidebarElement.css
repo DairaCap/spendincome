@@ -1,0 +1,91 @@
+.nav-list {
+    list-style: none;
+    /* Quita los puntos del li */
+    padding: 0;
+    /* Quita el padding por defecto de la ul */
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar-item {
+    width: 100%;
+}
+
+/* SlidebarElement.css */
+
+
+.sidebar-item.active .sidebar-link {
+    background-color: #D3DAE2;
+    box-shadow:
+        inset 6px 6px 10px var(--inner-shadow-dark),
+        inset -6px -6px 10px var(--inner-shadow-light);
+    color: var(--accent-blue);
+}
+
+.sidebar-link:hover {
+    background: rgba(0, 245, 212, 0.05);
+    color: var(--accent-cyan);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    text-decoration: none;
+    color: var(--text-main);
+    border-radius: 8px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    overflow: hidden;
+    position: relative;
+    /* Evita saltos de altura */
+    height: 48px;
+    box-sizing: border-box;
+}
+
+/* --- SlidebarElement.css --- */
+
+.icon-wrapper {
+    position: relative;
+    /* Reducimos un poco el margen negativo para que no empuje tanto al inicio */
+    margin-left: -35px;
+    opacity: 0;
+    min-width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.label-text {
+    flex-grow: 1;
+    opacity: 1;
+    transform: translateX(0px);
+    /* Añade este margen para separarlo del borde izquierdo */
+    margin-left: 10px;
+
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: block;
+    line-height: 1;
+}
+
+/* IMPORTANTE: Cuando se colapse, quita ese margen para que el icono 
+   se centre perfectamente en el botón pequeño */
+
+/* --- ESTADO COLAPSADO (Cuando la barra se achica) --- */
+
+.sidebar.collapsed .icon-wrapper {
+    margin-left: 0;
+    opacity: 1;
+    /* Añadimos un pequeño margen derecho al icono solo cuando aparece 
+       para que "patee" al texto con más fuerza */
+    margin-right: 15px;
+}
+
+.sidebar.collapsed .label-text {
+    margin-left: 0;
+    transform: translateX(120px);
+    opacity: 0;
+}

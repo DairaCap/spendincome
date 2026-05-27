@@ -1,0 +1,26 @@
+/* --- ESTILOS DE LA SIDEBAR Y LINKS --- */
+.sidebar {
+    grid-area: sidebar;
+
+    background: var(--grad-sidebar);
+    padding: 20px 10px;
+    overflow-x: hidden;
+    gap: 5px;
+}
+
+.sidebar-top {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+    padding-right: 6px;
+}
+
+.sidebar ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+}
